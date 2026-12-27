@@ -514,7 +514,7 @@ bool CBulletManager::ObjectHit(SBullet_Hit* hit_res, SBullet* bullet, const Fvec
         // уменьшение скорости полета в зависимости от угла падения пули (чем прямее угол, тем больше потеря)
         bullet->flags.allow_ricochet = 0;
         float scale = 1.0f - _abs(bullet->dir.dotproduct(hit_normal)) * m_fCollisionEnergyMin;
-        std::clamp(scale, 0.0f, m_fCollisionEnergyMax);
+        clamp(scale, 0.0f, m_fCollisionEnergyMax);
         speed_scale = scale;
 
         // вычисление рикошета, делается немного фейком, т.к. пуля остается в точке столкновения
