@@ -812,6 +812,11 @@ public:
 private:
     ignored_touched_objects_type m_ignored_touched_objects;
 
+    public:
+    float m_fLegInjury{0.0f};
+    void ApplyLegInjury(float amount);
+    void ApplyShoulderImpulse(float yaw_delta);
+
     DECLARE_SCRIPT_REGISTER_FUNCTION(CGameObject, CScriptActionPlannerExport);
 };
 
