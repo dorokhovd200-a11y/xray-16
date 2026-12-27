@@ -1,3 +1,4 @@
+#include <algorithm>
 ////////////////////////////////////////////////////////////////////////////
 //	Module 		: ai_stalker.cpp
 //	Created 	: 25.02.2003
@@ -1355,7 +1356,7 @@ void CAI_Stalker::ResetBoneProtections(pcstr imm_sect, pcstr bone_sect)
 
 void CAI_Stalker::ApplyLegInjury(float amount)
 {
-    m_fLegInjury = clamp(m_fLegInjury + amount, 0.0f, 1.0f);
+    m_fLegInjury = std::clamp(m_fLegInjury + amount, 0.0f, 1.0f);
     if (m_fLegInjury > 0.1f)
         movement().set_desirable_speed(_max(0.8f, 3.2f * (1.0f - 0.65f * m_fLegInjury)));
 }
