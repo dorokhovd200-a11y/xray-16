@@ -965,6 +965,14 @@ void CAI_Stalker::shedule_Update(u32 DT)
 
     START_PROFILE("stalker/schedule_update/inherited")
     CEntityAlive::shedule_Update(DT);
+    if (g_Alive() && m_fLegInjury > 0.001f)
+    {
+        float dt_sec = float(DT) * 0.001f;
+        m_fLegInjury = _max(0.0f, m_fLegInjury - dt_sec * 0.015f);
+        float max_injured_speed = _max(0.8f, 3.2f * (1.0f - 0.65f * m_fLegInjury));
+        if (movement().speed() > max_injured_speed)
+            movement().set_desirable_speed(max_injured_speed);
+    }
     STOP_PROFILE
 
     if (Remote())
@@ -1342,4 +1350,21 @@ void CAI_Stalker::ResetBoneProtections(pcstr imm_sect, pcstr bone_sect)
             m_boneHitProtection->reload(bone_sect, pKinematics);
         }
     }
+}
+
+
+void CAI_Stalker::ApplyLegInjury(float amount)
+{
+    m_fLegInjury = clamp(m_fLegInjury + amount, 0.0f, 1.0f);
+    if (m_fLegInjury > 0.1f)
+        movement().set_desirable_speed(_max(0.8f, 3.2f * (1.0f - 0.65f * m_fLegInjury)));
+}
+
+void CAI_Stalker::ApplyShoulderImpulse(float yaw_delta)
+{
+    if (!g_Alive())
+        return;
+    movement().m_body.current.yaw = angle_normalize_signed(movement().m_body.current.yaw + yaw_delta);
+    movement().m_body.target.yaw = angle_normalize_signed(movement().m_body.target.yaw + yaw_delta * 0.85f);
+    movement().m_head.current.yaw = angle_normalize_signed(movement().m_head.current.yaw + yaw_delta * 0.6f);
 }
