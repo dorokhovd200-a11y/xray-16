@@ -1,3 +1,4 @@
+#include <algorithm>
 // Level_Bullet_Manager.cpp:	для обеспечения полета пули по траектории
 //								все пули и осколки передаются сюда
 //								(для просчета столкновений и их визуализации)
@@ -305,7 +306,7 @@ void CBulletManager::DynamicObjectHit(CBulletManager::_event& E)
     if (E.bullet.speed > 10.0f && E.bullet.speed < 340.0f && E.bullet.fly_dist > 50.0f)
     {
         float over_dist = E.bullet.fly_dist - 50.0f;
-        float falloff = clamp(1.0f - (over_dist / 160.0f) * 0.65f, 0.35f, 1.0f);
+        float falloff = std::clamp(1.0f - (over_dist / 160.0f) * 0.65f, 0.35f, 1.0f);
         hit_param.power *= falloff;
         hit_param.impulse *= falloff;
     }
@@ -322,12 +323,12 @@ void CBulletManager::DynamicObjectHit(CBulletManager::_event& E)
                 if (strstr(b, "upperarm") || strstr(b, "clavicle"))
                 {
                     float side = strstr(b, "_l_") ? 1.0f : -1.0f;
-                    float turn_angle = side * clamp(hit_param.impulse * 0.008f, 0.25f, 0.75f);
+                    float turn_angle = side * std::clamp(hit_param.impulse * 0.008f, 0.25f, 0.75f);
                     pStalker->ApplyShoulderImpulse(turn_angle);
                 }
                 else if (strstr(b, "thigh") || strstr(b, "calf") || strstr(b, "foot"))
                 {
-                    float injury = clamp(hit_param.power * 0.65f + hit_param.impulse * 0.003f, 0.25f, 0.85f);
+                    float injury = std::clamp(hit_param.power * 0.65f + hit_param.impulse * 0.003f, 0.25f, 0.85f);
                     pStalker->ApplyLegInjury(injury);
                 }
             }
@@ -513,7 +514,7 @@ bool CBulletManager::ObjectHit(SBullet_Hit* hit_res, SBullet* bullet, const Fvec
         // уменьшение скорости полета в зависимости от угла падения пули (чем прямее угол, тем больше потеря)
         bullet->flags.allow_ricochet = 0;
         float scale = 1.0f - _abs(bullet->dir.dotproduct(hit_normal)) * m_fCollisionEnergyMin;
-        clamp(scale, 0.0f, m_fCollisionEnergyMax);
+        std::clamp(scale, 0.0f, m_fCollisionEnergyMax);
         speed_scale = scale;
 
         // вычисление рикошета, делается немного фейком, т.к. пуля остается в точке столкновения
