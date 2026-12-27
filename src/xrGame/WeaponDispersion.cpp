@@ -47,6 +47,26 @@ float CWeapon::GetFireDispersion(float cartridge_k, bool for_crosshair)
         fire_disp += parent_disp;
     }
 
+    // [ARSENAL_LCU_BONUS] Уменьшение разброса от бедра на 45% при наличии ЛЦУ (аддон или апгрейд)
+    if (!IsZoomed())
+    {
+        bool has_lcu = false;
+        if (IsSilencerAttached() && m_sSilencerName.size() && (strstr(m_sSilencerName.c_str(), "lcu") || strstr(m_sSilencerName.c_str(), "laser")))
+            has_lcu = true;
+        if (IsGrenadeLauncherAttached() && m_sGrenadeLauncherName.size() && (strstr(m_sGrenadeLauncherName.c_str(), "lcu") || strstr(m_sGrenadeLauncherName.c_str(), "laser")))
+            has_lcu = true;
+        for (const auto& upg : m_upgrades)
+        {
+            if (upg.size() && (strstr(upg.c_str(), "lcu") || strstr(upg.c_str(), "laser")))
+            {
+                has_lcu = true;
+                break;
+            }
+        }
+        if (has_lcu)
+            fire_disp *= 0.55f;
+    }
+
     return fire_disp;
 }
 
