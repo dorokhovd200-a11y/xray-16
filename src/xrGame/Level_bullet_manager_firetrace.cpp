@@ -301,6 +301,39 @@ void CBulletManager::DynamicObjectHit(CBulletManager::_event& E)
 
     SBullet_Hit hit_param = E.hit_result;
 
+    // [ARSENAL_BONE_PHYSICS] 1. Падение энергии на дистанции для дозвуковых пуль (АС Вал 9x39 < 340 м/с)
+    if (E.bullet.speed > 10.0f && E.bullet.speed < 340.0f && E.bullet.fly_dist > 50.0f)
+    {
+        float over_dist = E.bullet.fly_dist - 50.0f;
+        float falloff = clamp(1.0f - (over_dist / 160.0f) * 0.65f, 0.35f, 1.0f);
+        hit_param.power *= falloff;
+        hit_param.impulse *= falloff;
+    }
+
+    // [ARSENAL_BONE_PHYSICS] 2. Реакция костей сталкера: разворот при ударе в плечо, хромота при попадании в ногу
+    if (CAI_Stalker* pStalker = smart_cast<CAI_Stalker*>(E.R.O))
+    {
+        if (IKinematics* pKin = smart_cast<IKinematics*>(E.R.O->Visual()))
+        {
+            shared_str bone_name = pKin->LL_BoneName_dbg(u16(E.R.element));
+            if (bone_name.size())
+            {
+                pcstr b = bone_name.c_str();
+                if (strstr(b, "upperarm") || strstr(b, "clavicle"))
+                {
+                    float side = strstr(b, "_l_") ? 1.0f : -1.0f;
+                    float turn_angle = side * clamp(hit_param.impulse * 0.008f, 0.25f, 0.75f);
+                    pStalker->ApplyShoulderImpulse(turn_angle);
+                }
+                else if (strstr(b, "thigh") || strstr(b, "calf") || strstr(b, "foot"))
+                {
+                    float injury = clamp(hit_param.power * 0.65f + hit_param.impulse * 0.003f, 0.25f, 0.85f);
+                    pStalker->ApplyLegInjury(injury);
+                }
+            }
+        }
+    }
+
     // object-space
     //вычислить координаты попадания
     Fvector p_in_object_space, position_in_bone_space;
